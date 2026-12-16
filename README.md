@@ -1,5 +1,9 @@
 # n8n-nodes-xfeedapi
 
+[![npm version](https://img.shields.io/npm/v/n8n-nodes-xfeedapi.svg)](https://www.npmjs.com/package/n8n-nodes-xfeedapi)
+[![CI](https://github.com/xfeedapi/n8n-nodes-xfeedapi/actions/workflows/ci.yml/badge.svg)](https://github.com/xfeedapi/n8n-nodes-xfeedapi/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 Official n8n community node for **[XFeedAPI](https://xfeedapi.com)**, a REST API for public X (Twitter) data.
 
 Read user profiles, user timelines, advanced tweet search, tweets by ID, replies, followers, list timelines, and trending topics inside your n8n workflows and AI agent toolchains (`usableAsTool`).
