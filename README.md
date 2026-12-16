@@ -1,0 +1,76 @@
+# n8n-nodes-xfeedapi
+
+Official n8n community node for **[XFeedAPI](https://xfeedapi.com)**, a REST API for public X (Twitter) data.
+
+Read user profiles, user timelines, advanced tweet search, tweets by ID, replies, followers, list timelines, and trending topics inside your n8n workflows and AI agent toolchains (`usableAsTool`).
+
+## Installation
+
+### In n8n (Community Nodes)
+
+1. Open **Settings → Community Nodes** in your n8n instance.
+2. Select **Install a community node**.
+3. Enter `n8n-nodes-xfeedapi` and confirm installation.
+
+### Local Development
+
+```bash
+npm install
+npm run build
+```
+
+## Credentials
+
+Create an **XFeedAPI API** (`xFeedApiApi`) credential:
+
+1. Sign up at [xfeedapi.com](https://xfeedapi.com) and create an API key (`xf_...`) in the [dashboard](https://xfeedapi.com/dashboard/keys). New accounts get 5,000 free trial credits for 14 days, no credit card required.
+2. Paste the key into the **API Key** field. The node sends it as the `X-API-Key` header to `https://api.xfeedapi.com`.
+3. Click **Test**. XFeedAPI has no dedicated account endpoint, so n8n verifies the key with one public profile lookup: `GET https://api.xfeedapi.com/twitter/user/info?userName=xfeedapi` (billed as a normal profile lookup).
+
+## Supported Resources & Operations
+
+| Resource | Operation | Endpoint | Cursor |
+| --- | --- | --- | --- |
+| User | Get Profile | `GET /twitter/user/info` | — |
+| User | Get Tweets | `GET /twitter/user/last_tweets` | yes |
+| User | Get Followers | `GET /twitter/user/followers` | yes |
+| Tweet | Search | `GET /twitter/tweet/advanced_search` (`query`, `queryType` Latest or Top) | yes |
+| Tweet | Get Many by IDs | `GET /twitter/tweets` (up to 50 IDs) | — |
+| Tweet | Get Replies | `GET /twitter/tweet/replies` | yes |
+| Trend | Get | `GET /twitter/trends` (`tab`: trending, news, sports, entertainment) | — |
+| List | Get Tweets | `GET /twitter/list/tweets` | yes |
+
+**Options** (all optional):
+
+- **Cursor** — pass `next_cursor` from the previous response to fetch the next page.
+- **Fresh** — skip the gateway cache. Cached responses return `X-Cache: HIT` and cost 50% of base credits.
+- **Since Time / Until Time** — Unix seconds bounds for timelines, search, replies, and list tweets.
+- **Page Size** — 1 to 100 items for Search and Get Followers.
+- **Include Replies** — for User → Get Tweets and List → Get Tweets.
+- **Reply Sort** — Recency, Relevance, Latest, or Likes for Tweet → Get Replies.
+- **Split Into Items** — output one n8n item per tweet, user, or trend instead of the raw response envelope.
+
+Paginated responses carry `has_next_page` and `next_cursor`. Billing headers `X-Cache`, `X-Credits-Used`, and `X-Credits-Remaining` report the cost of each call.
+
+## Ready-to-Import Workflow Templates
+
+Import any workflow JSON from [`workflows/`](workflows/) in n8n (**Workflows → Import from File**):
+
+- [`workflows/x-keyword-monitor-to-slack.json`](workflows/x-keyword-monitor-to-slack.json) — Every 15 minutes, run an advanced search, keep only tweets newer than the stored high-water mark (tweet ID + `sinceTime` in workflow static data), and post each new mention to Slack. Static data persists only when the workflow is active. Free Trial accounts can run up to 20 search requests per day, so lengthen the interval on a trial key.
+- [`workflows/x-profile-followers-enrichment.json`](workflows/x-profile-followers-enrichment.json) — Look up each target handle's profile, pull up to 100 followers per account, keep followers with 1,000+ followers of their own, and format lead rows for a sheet or CRM.
+
+## Pricing
+
+XFeedAPI is pay-as-you-go: $1 = 100,000 credits, and credits never expire. 4xx and 5xx responses cost 0 credits. See [xfeedapi.com/pricing](https://xfeedapi.com/pricing) for per-endpoint rates.
+
+## Resources
+
+- **XFeedAPI:** https://xfeedapi.com
+- **API Documentation:** https://xfeedapi.com/docs
+- **OpenAPI Spec:** https://xfeedapi.com/openapi.json
+- **Pricing:** https://xfeedapi.com/pricing
+- **Support:** support@xfeedapi.com
+
+## License
+
+[MIT](LICENSE)

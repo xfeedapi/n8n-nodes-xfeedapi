@@ -1,0 +1,136 @@
+{
+  "name": "XFeedAPI — X Keyword Monitor to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger-1",
+      "name": "Every 15 Minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// High-water mark stored in workflow static data (persists for active workflows).\n// The first run looks back one hour; later runs start at the newest tweet already posted.\nconst state = $getWorkflowStaticData('global');\nconst now = Math.floor(Date.now() / 1000);\nreturn [{ json: { sinceTime: state.lastSeenTime ?? now - 3600 } }];"
+      },
+      "id": "code-load-mark-1",
+      "name": "Load High-Water Mark",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "resource": "tweet",
+        "operation": "search",
+        "query": "\"xfeedapi\" -is:retweet",
+        "queryType": "Latest",
+        "options": {
+          "sinceTime": "={{ $json.sinceTime }}",
+          "pageSize": 50
+        }
+      },
+      "id": "xfeedapi-search-1",
+      "name": "XFeedAPI Advanced Search",
+      "type": "n8n-nodes-xfeedapi.xFeedApi",
+      "typeVersion": 1,
+      "position": [660, 300],
+      "credentials": {
+        "xFeedApiApi": {
+          "name": "XFeedAPI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Drop tweets at or below the stored tweet ID, then advance the mark to the newest tweet.\nconst state = $getWorkflowStaticData('global');\nconst lastSeenId = BigInt(state.lastSeenId ?? '0');\nconst tweets = $input.first().json.tweets ?? [];\nconst fresh = tweets\n  .filter((tweet) => BigInt(tweet.id) > lastSeenId)\n  .sort((a, b) => (BigInt(a.id) < BigInt(b.id) ? -1 : 1));\nif (fresh.length > 0) {\n  const newest = fresh[fresh.length - 1];\n  state.lastSeenId = newest.id;\n  state.lastSeenTime = Math.floor(new Date(newest.createdAt).getTime() / 1000);\n}\nreturn fresh.map((tweet) => ({\n  json: {\n    id: tweet.id,\n    url: tweet.url,\n    text: tweet.text,\n    author: tweet.author.userName,\n    likeCount: tweet.likeCount,\n    createdAt: tweet.createdAt,\n  },\n}));"
+      },
+      "id": "code-dedupe-1",
+      "name": "Keep New Tweets Only",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "#x-mentions",
+          "mode": "name"
+        },
+        "text": "=New X mention by @{{ $json.author }} ({{ $json.likeCount }} likes)\n{{ $json.text }}\n{{ $json.url }}",
+        "otherOptions": {}
+      },
+      "id": "slack-post-1",
+      "name": "Post to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [1100, 300],
+      "credentials": {
+        "slackApi": {
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 Minutes": {
+      "main": [
+        [
+          {
+            "node": "Load High-Water Mark",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load High-Water Mark": {
+      "main": [
+        [
+          {
+            "node": "XFeedAPI Advanced Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XFeedAPI Advanced Search": {
+      "main": [
+        [
+          {
+            "node": "Keep New Tweets Only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep New Tweets Only": {
+      "main": [
+        [
+          {
+            "node": "Post to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

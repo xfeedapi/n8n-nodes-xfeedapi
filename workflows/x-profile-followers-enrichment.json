@@ -1,0 +1,214 @@
+{
+  "name": "XFeedAPI — X Profile & Followers Enrichment",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "manual-trigger-1",
+      "name": "Run Manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// One item per X handle to enrich. Replace with a Google Sheets, Airtable, or CRM source.\nreturn ['xfeedapi', 'n8n_io'].map((userName) => ({ json: { userName } }));"
+      },
+      "id": "code-handles-1",
+      "name": "Target Handles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "resource": "user",
+        "operation": "getProfile",
+        "profileUserName": "={{ $json.userName }}"
+      },
+      "id": "xfeedapi-profile-1",
+      "name": "Get Profile",
+      "type": "n8n-nodes-xfeedapi.xFeedApi",
+      "typeVersion": 1,
+      "position": [660, 300],
+      "credentials": {
+        "xFeedApiApi": {
+          "name": "XFeedAPI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "user",
+        "operation": "getFollowers",
+        "userBy": "userId",
+        "userId": "={{ $json.data.id }}",
+        "options": {
+          "pageSize": 100,
+          "splitItems": true
+        }
+      },
+      "id": "xfeedapi-followers-1",
+      "name": "Get Followers",
+      "type": "n8n-nodes-xfeedapi.xFeedApi",
+      "typeVersion": 1,
+      "position": [880, 300],
+      "credentials": {
+        "xFeedApiApi": {
+          "name": "XFeedAPI API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "min-followers",
+              "leftValue": "={{ $json.followers }}",
+              "rightValue": 1000,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "filter-followers-1",
+      "name": "Followers With 1K+ Audience",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "target-account",
+              "name": "targetAccount",
+              "value": "={{ $('Get Profile').item.json.data.userName }}",
+              "type": "string"
+            },
+            {
+              "id": "target-followers",
+              "name": "targetFollowers",
+              "value": "={{ $('Get Profile').item.json.data.followers }}",
+              "type": "number"
+            },
+            {
+              "id": "follower-handle",
+              "name": "followerHandle",
+              "value": "={{ $json.userName }}",
+              "type": "string"
+            },
+            {
+              "id": "follower-name",
+              "name": "followerName",
+              "value": "={{ $json.name }}",
+              "type": "string"
+            },
+            {
+              "id": "follower-audience",
+              "name": "followerAudience",
+              "value": "={{ $json.followers }}",
+              "type": "number"
+            },
+            {
+              "id": "follower-verified",
+              "name": "followerVerified",
+              "value": "={{ $json.isBlueVerified }}",
+              "type": "boolean"
+            },
+            {
+              "id": "follower-bio",
+              "name": "followerBio",
+              "value": "={{ $json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "follower-url",
+              "name": "followerUrl",
+              "value": "={{ $json.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "set-lead-1",
+      "name": "Format Lead Rows",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1320, 300]
+    }
+  ],
+  "connections": {
+    "Run Manually": {
+      "main": [
+        [
+          {
+            "node": "Target Handles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Target Handles": {
+      "main": [
+        [
+          {
+            "node": "Get Profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Profile": {
+      "main": [
+        [
+          {
+            "node": "Get Followers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Followers": {
+      "main": [
+        [
+          {
+            "node": "Followers With 1K+ Audience",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Followers With 1K+ Audience": {
+      "main": [
+        [
+          {
+            "node": "Format Lead Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
