@@ -64,19 +64,20 @@ Effective December 19, 2026, `api.twitterapi.io` permanently returns `HTTP 410 G
 2. **Structured upgrade:** Install `n8n-nodes-xfeedapi` (**Settings → Community Nodes**) for typed User, Tweet, Trend, and List operations with `usableAsTool: true` for n8n AI Agents, cursor pagination, and billing metadata headers (`X-Cache`, `X-Credits-Used`, `X-Credits-Remaining`).
 
 - **Scope:** Public read-only X operations only. Posting, likes, follows, DMs, login/cookie flows, and webhook stream rule mutations fall outside XFeedAPI scope (use Official X API v2 nodes for posting/DMs).
-- **Trial & Payment:** `5,000` free trial credits (14 days, no card), `+20%` first top-up bonus, Whop (Card/Apple Pay), direct Alipay (CNY), NOWPayments Crypto (`+2%`), x402 Base USDC.
-- **Guide:** <https://xfeedapi.com/docs/twitterapi-io-migration>
+- **Trial & Payment:** `5,000` free trial credits (14 days, no card, `0.2 QPS`, `5` search calls/day), `+10%` first top-up bonus on `$25+` packs (up to `250,000` cr), Whop (Card/Apple Pay), direct Alipay (CNY), NOWPayments Crypto (`+5%`), x402 Base USDC.
+- **Hosted MCP option:** For n8n MCP Client nodes, swap `https://mcp.twitterapi.io/mcp` to `https://mcp.xfeedapi.com/mcp` (9 tools: free `get_account` + 8 read-only X data tools).
+- **Guides:** [n8n, Dify & MCP Migration](https://xfeedapi.com/docs/n8n-dify-twitter-api-migration) · [Agent Playbook (`/migrate.md`)](https://xfeedapi.com/migrate.md) · [Compare Alternatives (`/vs`)](https://xfeedapi.com/vs) · [Full Migration Guide](https://xfeedapi.com/docs/twitterapi-io-migration)
 
 ## Ready-to-Import Workflow Templates
 
 Import any workflow JSON from [`workflows/`](workflows/) in n8n (**Workflows → Import from File**):
 
-- [`workflows/x-keyword-monitor-to-slack.json`](workflows/x-keyword-monitor-to-slack.json) — Every 15 minutes, run an advanced search, keep only tweets newer than the stored high-water mark (tweet ID + `sinceTime` in workflow static data), and post each new mention to Slack. Static data persists only when the workflow is active. Free Trial accounts can run up to 20 search requests per day, so lengthen the interval on a trial key.
+- [`workflows/x-keyword-monitor-to-slack.json`](workflows/x-keyword-monitor-to-slack.json) — Every 15 minutes, run an advanced search, keep only tweets newer than the stored high-water mark (tweet ID + `sinceTime` in workflow static data), and post each new mention to Slack. Static data persists only when the workflow is active. Free Trial accounts include 5 search requests per day, so lengthen the interval on a trial key.
 - [`workflows/x-profile-followers-enrichment.json`](workflows/x-profile-followers-enrichment.json) — Look up each target handle's profile, pull up to 100 followers per account, keep followers with 1,000+ followers of their own, and format lead rows for a sheet or CRM.
 
 ## Pricing
 
-XFeedAPI is pay-as-you-go: $1 = 100,000 credits, and credits never expire. 4xx and 5xx responses cost 0 credits. See [xfeedapi.com/pricing](https://xfeedapi.com/pricing) for per-endpoint rates.
+XFeedAPI is pay-as-you-go: $1 = 100,000 non-expiring credits (`$0.120/1K` timelines, `$0.100/1K` batch IDs, `$0.250/1K` search, `$0.180/1K` single profiles, `$0.030/1K` batch profiles & followers; `4–20 QPS` paid). 4xx and 5xx responses cost 0 credits. See [xfeedapi.com/pricing](https://xfeedapi.com/pricing) for per-endpoint rates.
 
 ## Resources
 
