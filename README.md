@@ -56,6 +56,17 @@ Create an **XFeedAPI API** (`xFeedApiApi`) credential:
 
 Paginated responses carry `has_next_page` and `next_cursor`. Billing headers `X-Cache`, `X-Credits-Used`, and `X-Credits-Remaining` report the cost of each call.
 
+## Migrating from twitterapi.io (HTTP 410)
+
+Effective December 19, 2026, `api.twitterapi.io` permanently returns `HTTP 410 Gone` (`service_discontinued`), breaking existing n8n HTTP Request templates.
+
+1. **Fastest fix (existing HTTP Request node):** Change the URL host from `https://api.twitterapi.io` to `https://api.xfeedapi.com` and swap the `X-API-Key` credential value to your `xf_...` key.
+2. **Structured upgrade:** Install `n8n-nodes-xfeedapi` (**Settings → Community Nodes**) for typed User, Tweet, Trend, and List operations with `usableAsTool: true` for n8n AI Agents, cursor pagination, and billing metadata headers (`X-Cache`, `X-Credits-Used`, `X-Credits-Remaining`).
+
+- **Scope:** Public read-only X operations only. Posting, likes, follows, DMs, login/cookie flows, and webhook stream rule mutations fall outside XFeedAPI scope (use Official X API v2 nodes for posting/DMs).
+- **Trial & Payment:** `5,000` free trial credits (14 days, no card), `+20%` first top-up bonus, Whop (Card/Apple Pay), direct Alipay (CNY), NOWPayments Crypto (`+2%`), x402 Base USDC.
+- **Guide:** <https://xfeedapi.com/docs/twitterapi-io-migration>
+
 ## Ready-to-Import Workflow Templates
 
 Import any workflow JSON from [`workflows/`](workflows/) in n8n (**Workflows → Import from File**):

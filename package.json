@@ -9,7 +9,10 @@
     "twitter-api",
     "x-api",
     "social-media",
-    "tweet-search"
+    "tweet-search",
+    "twitterapi-io-alternative",
+    "twitterapi-io-migration",
+    "twitter-mcp"
   ],
   "license": "MIT",
   "homepage": "https://xfeedapi.com",
