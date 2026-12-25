@@ -63,7 +63,7 @@ Effective December 19, 2026, `api.twitterapi.io` permanently returns `HTTP 410 G
 1. **Fastest fix (existing HTTP Request node):** Change the URL host from `https://api.twitterapi.io` to `https://api.xfeedapi.com` and swap the `X-API-Key` credential value to your `xf_...` key.
 2. **Structured upgrade:** Install `n8n-nodes-xfeedapi` (**Settings → Community Nodes**) for typed User, Tweet, Trend, and List operations with `usableAsTool: true` for n8n AI Agents, cursor pagination, and billing metadata headers (`X-Cache`, `X-Credits-Used`, `X-Credits-Remaining`).
 
-- **Scope:** Public read-only X operations only. Posting, likes, follows, DMs, login/cookie flows, and webhook stream rule mutations fall outside XFeedAPI scope (use Official X API v2 nodes for posting/DMs).
+- **Scope & roadmap:** Public read-only X operations across 37 live `/twitter/*` routes with zero cookies required. Managed real-time Author & Keyword Webhooks and SSE/WebSocket streams are in active V2 development (cached REST polling is live today).
 - **Trial & Payment:** `5,000` free trial credits (14 days, no card, `0.2 QPS`, `5` search calls/day), `+10%` first top-up bonus on `$25+` packs (up to `250,000` cr), Whop (Card/Apple Pay), direct Alipay (CNY), NOWPayments Crypto (`+5%`), x402 Base USDC.
 - **Hosted MCP option:** For n8n MCP Client nodes, swap `https://mcp.twitterapi.io/mcp` to `https://mcp.xfeedapi.com/mcp` (9 tools: free `get_account` + 8 read-only X data tools).
 - **Guides:** [n8n, Dify & MCP Migration](https://xfeedapi.com/docs/n8n-dify-twitter-api-migration) · [Agent Playbook (`/migrate.md`)](https://xfeedapi.com/migrate.md) · [Compare Alternatives (`/vs`)](https://xfeedapi.com/vs) · [Full Migration Guide](https://xfeedapi.com/docs/twitterapi-io-migration)
